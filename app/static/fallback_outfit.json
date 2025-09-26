@@ -1,0 +1,7 @@
+{
+  "city": "Berlin",
+  "temperature_c": 18.0,
+  "conditions": "Teilweise bewoelkt",
+  "recommendation": "Leichter Pullover und Jeans",
+  "source": "fallback"
+}

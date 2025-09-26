@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digitaler Kleiderschrank</title>
+    <style>
+        :root {
+            color-scheme: light;
+            font-size: 16px;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f6f8;
+            color: #222;
+        }
+        header {
+            background: #1e3a8a;
+            color: #ffffff;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+        }
+        header p {
+            margin: 0.5rem auto 0;
+            max-width: 680px;
+            line-height: 1.4;
+        }
+        main {
+            max-width: 1100px;
+            margin: 2rem auto 3rem;
+            padding: 0 1.5rem;
+        }
+        section {
+            background: #ffffff;
+            border-radius: 10px;
+            padding: 1.75rem;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 2px 4px rgba(15, 23, 42, 0.08);
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+        }
+        form {
+            display: grid;
+            gap: 0.75rem;
+        }
+        form.grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        }
+        label {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        input,
+        select,
+        textarea {
+            padding: 0.55rem 0.65rem;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.95rem;
+        }
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        button {
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            border: none;
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        button:hover {
+            background: #1d4ed8;
+        }
+        button.secondary {
+            background: #94a3b8;
+        }
+        button.secondary:hover {
+            background: #64748b;
+        }
+        button.danger {
+            background: #dc2626;
+        }
+        button.danger:hover {
+            background: #b91c1c;
+        }
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .hint {
+            margin-top: 0.75rem;
+            color: #475569;
+            font-size: 0.95rem;
+        }
+        .hint.success {
+            color: #15803d;
+        }
+        .hint.error {
+            color: #b91c1c;
+        }
+        .outfit-result {
+            background: #0f172a;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: "Courier New", monospace;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+        ul.item-list {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0 0;
+        }
+        ul.item-list li {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.9rem;
+            margin-bottom: 0.75rem;
+            display: grid;
+            gap: 0.6rem;
+            background: #f8fafc;
+        }
+        .item-overview {
+            font-size: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            align-items: center;
+        }
+        .item-meta {
+            color: #475569;
+            font-size: 0.9rem;
+        }
+        .item-flags {
+            font-size: 0.85rem;
+            color: #2563eb;
+        }
+        .tab-header {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+        .tab-button {
+            padding: 0.55rem 1.1rem;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #e2e8f0;
+            color: #1e293b;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .tab-button.active {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #1d4ed8;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tabs {
+            position: relative;
+        }
+        .form-section {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            background: #f8fafc;
+        }
+        .form-section h3 {
+            margin-top: 0;
+            margin-bottom: 0.6rem;
+            font-size: 1.1rem;
+        }
+        .filter-grid {
+            display: grid;
+            gap: 0.75rem;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+        .filters-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+        .auth-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        }
+        .form-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .form-card h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+        .auth-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            padding: 0.2rem;
+            margin-bottom: 1.25rem;
+        }
+        .auth-switch {
+            border: none;
+            background: transparent;
+            color: #1e293b;
+            font-weight: 600;
+            padding: 0.45rem 1.1rem;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .auth-switch:hover {
+            background: rgba(37, 99, 235, 0.12);
+        }
+        .auth-switch.active {
+            background: #2563eb;
+            color: #ffffff;
+            box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35);
+        }
+        .auth-card {
+            display: none;
+        }
+        .auth-card.active {
+            display: flex;
+        }
+        .outfit-card {
+            margin-top: 1.25rem;
+            border-radius: 12px;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: #f8fafc;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+        }
+        .outfit-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .outfit-icon {
+            font-size: 2.5rem;
+        }
+        .outfit-meta h3 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+        .outfit-meta p {
+            margin: 0.2rem 0 0;
+            opacity: 0.85;
+        }
+        .outfit-details {
+            margin-top: 1.1rem;
+            display: grid;
+            gap: 0.75rem;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        }
+        .detail {
+            background: rgba(15, 23, 42, 0.22);
+            border-radius: 10px;
+            padding: 0.75rem;
+        }
+        .detail-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            opacity: 0.85;
+            display: block;
+            margin-bottom: 0.35rem;
+        }
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .outfit-source {
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            opacity: 0.85;
+        }
+        .locked-block {
+            position: relative;
+        }
+        .locked-block.locked {
+            opacity: 0.7;
+        }
+        .locked-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            color: #ffffff;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 1.5rem;
+            font-weight: 600;
+            z-index: 5;
+        }
+        .locked-block.locked .locked-overlay {
+            display: flex;
+        }
+        @media (max-width: 720px) {
+            header {
+                padding: 1.5rem 1rem;
+            }
+            section {
+                padding: 1.25rem;
+            }
+            .tab-header {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Digitaler Kleiderschrank</h1>
+    <p>Starte mit einer Anmeldung, sichere dir eine Outfit-Empfehlung und verwalte anschlie&szlig;end deinen pers&ouml;nlichen Bestand.</p>
+</header>
+<main>
+    <section id="auth-section">
+        <h2>Anmeldung &amp; Registrierung</h2>
+        <div class="auth-toggle">
+            <button type="button" class="auth-switch active" data-mode="login">Anmelden</button>
+            <button type="button" class="auth-switch" data-mode="register">Konto erstellen</button>
+        </div>
+        <div class="auth-grid">
+            <div class="form-card auth-card active" data-mode="login">
+                <h3>Anmelden</h3>
+                <form id="login-form" autocomplete="off">
+                    <div>
+                        <label for="login-username">Benutzername</label>
+                        <input id="login-username" name="username" autocomplete="username" required>
+                    </div>
+                    <div>
+                        <label for="login-password">Passwort</label>
+                        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                    <div class="actions">
+                        <button type="submit">Einloggen</button>
+                        <button id="logout-button" type="button" class="secondary" hidden>Abmelden</button>
+                    </div>
+                </form>
+                <p id="login-status" class="hint">Noch nicht angemeldet.</p>
+            </div>
+            <div class="form-card auth-card" data-mode="register">
+                <h3>Konto erstellen</h3>
+                <form id="register-form" autocomplete="off">
+                    <div>
+                        <label for="register-username">Benutzername</label>
+                        <input id="register-username" name="username" autocomplete="off" required>
+                    </div>
+                    <div>
+                        <label for="register-password">Passwort</label>
+                        <input id="register-password" name="password" type="password" autocomplete="new-password" required>
+                    </div>
+                    <div class="actions">
+                        <button type="submit">Registrieren</button>
+                        <button type="reset" class="secondary">Zur&uuml;cksetzen</button>
+                    </div>
+                </form>
+                <p id="register-status" class="hint"></p>
+            </div>
+        </div>
+    </section>
+    <section id="outfit-section" class="locked-block locked" aria-disabled="true">
+        <h2>Outfit-Empfehlung nach Wetter</h2>
+        <p class="hint" id="outfit-status">Melde dich an, um eine aktuelle Empfehlung zu erhalten.</p>
+        <form id="outfit-form" class="grid-2" autocomplete="off">
+            <div>
+                <label for="city">Stadt</label>
+                <input id="city" name="city" value="Berlin" required>
+            </div>
+            <div class="actions">
+                <button type="submit">Empfehlung abrufen</button>
+            </div>
+        </form>
+        <div class="outfit-card" id="outfit-card">
+            <div class="outfit-header">
+                <span class="outfit-icon" id="outfit-icon">🌤️</span>
+                <div class="outfit-meta">
+                    <h3 id="outfit-city">Noch keine Anfrage</h3>
+                    <p id="outfit-conditions">Keine Daten verf&uuml;gbar.</p>
+                </div>
+            </div>
+            <div class="outfit-details">
+                <div class="detail">
+                    <span class="detail-label">Temperatur</span>
+                    <span class="detail-value" id="outfit-temp">– &deg;C</span>
+                </div>
+                <div class="detail">
+                    <span class="detail-label">Empfehlung</span>
+                    <span class="detail-value" id="outfit-recommendation">–</span>
+                </div>
+            </div>
+            <p class="outfit-source" id="outfit-source"></p>
+        </div>
+        <div class="locked-overlay" id="outfit-lock">Bitte anmelden, um die Outfit-Empfehlung abzurufen.</div>
+    </section>
+    </section>
+    <section id="wardrobe-section" class="tabs locked-block locked" aria-disabled="true">
+        <div class="tab-header">
+            <button type="button" class="tab-button active" data-tab="manage">Verwaltung</button>
+            <button type="button" class="tab-button" data-tab="browse">Bestand ansehen</button>
+        </div>
+        <div class="tab-body">
+            <div id="tab-manage" class="tab-content active">
+                <p class="hint">Lege neue Kleidungsst&uuml;cke an, passe bestehende Eintr&auml;ge an oder entferne sie aus deinem digitalen Kleiderschrank.</p>
+                <div class="form-section">
+                    <h3>Neues Kleidungsst&uuml;ck anlegen</h3>
+                    <form id="item-create-form" autocomplete="off">
+                        <div class="grid-2">
+                            <div>
+                                <label for="create-name">Name*</label>
+                                <input id="create-name" name="name" required>
+                            </div>
+                            <div>
+                                <label for="create-category">Kategorie</label>
+                                <select id="create-category" name="category">
+                                    <option value="">Kategorie auswählen</option>
+                                    <option value="Pullover">Pullover</option>
+                                    <option value="Polo">Polo</option>
+                                    <option value="Jacke">Jacke</option>
+                                    <option value="T-Shirt">T-Shirt</option>
+                                    <option value="Jogginghose">Jogginghose</option>
+                                    <option value="Jeanshose">Jeanshose</option>
+                                    <option value="Andere Hose">Andere Hose</option>
+                                    <option value="Weste">Weste</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="create-color">Farbe</label>
+                                <select id="create-color" name="color">
+                                    <option value="">Farbe auswählen</option>
+                                    <option value="Weiß">Weiß</option>
+                                    <option value="Grau">Grau</option>
+                                    <option value="Rot">Rot</option>
+                                    <option value="Blau">Blau</option>
+                                    <option value="Gelb">Gelb</option>
+                                    <option value="Grün">Grün</option>
+                                    <option value="Camouflage">Camouflage</option>
+                                    <option value="Bunt">Bunt</option>
+                                    <option value="Rosa">Rosa</option>
+                                    <option value="Beige">Beige</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="create-size">Größe</label>
+                                <input id="create-size" name="size" placeholder="z. B. M">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="create-description">Beschreibung</label>
+                            <textarea id="create-description" name="description" placeholder="Material, Besonderheiten ..."></textarea>
+                        </div>
+                        <div>
+                            <label for="create-status-select">Status</label>
+                            <select id="create-status-select" name="is_active">
+                                <option value="true" selected>Aktiv</option>
+                                <option value="false">Inaktiv</option>
+                            </select>
+                        </div>
+                        <div class="actions">
+                            <button type="submit">Speichern</button>
+                            <button type="reset" class="secondary">Zurücksetzen</button>
+                        </div>
+                    </form>
+                    <p id="create-status" class="hint"></p>
+                </div>
+                <div class="form-section" id="edit-section" hidden>
+                    <h3>Kleidungsst&uuml;ck bearbeiten</h3>
+                    <form id="item-edit-form" autocomplete="off">
+                        <input type="hidden" id="edit-id" name="id">
+                        <div class="grid-2">
+                            <div>
+                                <label for="edit-name">Name*</label>
+                                <input id="edit-name" name="name" required>
+                            </div>
+                            <div>
+                                <label for="edit-category">Kategorie</label>
+                                <select id="edit-category" name="category">
+                                    <option value="">Kategorie ausw&auml;hlen</option>
+                                    <option value="Pullover">Pullover</option>
+                                    <option value="Polo">Polo</option>
+                                    <option value="Jacke">Jacke</option>
+                                    <option value="T-Shirt">T-Shirt</option>
+                                    <option value="Jogginghose">Jogginghose</option>
+                                    <option value="Jeanshose">Jeanshose</option>
+                                    <option value="Andere Hose">Andere Hose</option>
+                                    <option value="Weste">Weste</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="edit-color">Farbe</label>
+                                <select id="edit-color" name="color">
+                                    <option value="">Farbe ausw&auml;hlen</option>
+                                    <option value="Weiß">Weiß</option>
+                                    <option value="Grau">Grau</option>
+                                    <option value="Rot">Rot</option>
+                                    <option value="Blau">Blau</option>
+                                    <option value="Gelb">Gelb</option>
+                                    <option value="Grün">Grün</option>
+                                    <option value="Camouflage">Camouflage</option>
+                                    <option value="Bunt">Bunt</option>
+                                    <option value="Rosa">Rosa</option>
+                                    <option value="Beige">Beige</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="edit-size">Gr&ouml;&szlig;e</label>
+                                <input id="edit-size" name="size">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="edit-description">Beschreibung</label>
+                            <textarea id="edit-description" name="description"></textarea>
+                        </div>
+                        <div>
+                            <label for="edit-status-select">Status</label>
+                            <select id="edit-status-select" name="is_active">
+                                <option value="true">Aktiv</option>
+                                <option value="false">Inaktiv</option>
+                            </select>
+                        </div>
+                        <div class="actions">
+                            <button type="submit">Aktualisieren</button>
+                            <button type="button" id="edit-cancel" class="secondary">Abbrechen</button>
+                        </div>
+                    </form>
+                    <p id="edit-status" class="hint"></p>
+                </div>
+                <div class="form-section">
+                    <h3>Vorhandene Kleidungsst&uuml;cke</h3>
+                    <p class="hint" id="manage-hint">Melde dich an, um deine Kleidungsst&uuml;cke zu laden.</p>
+                    <ul id="manage-items-list" class="item-list"></ul>
+                </div>
+            </div>
+
+            <div id="tab-browse" class="tab-content">
+                <p class="hint">Filtern und sortieren: Erhalte schnell einen &Uuml;berblick &uuml;ber deinen Bestand.</p>
+                <div class="form-section">
+                    <h3>Filter</h3>
+                    <form id="filter-form" autocomplete="off">
+                        <div class="filter-grid">
+                            <div>
+                                <label for="filter-search">Suche</label>
+                                <input id="filter-search" name="search" placeholder="Name oder Beschreibung">
+                            </div>
+                            <div>
+                                <label for="filter-category">Kategorie</label>
+                                <select id="filter-category" name="category">
+                                    <option value="">Alle Kategorien</option>
+                                    <option value="Pullover">Pullover</option>
+                                    <option value="Polo">Polo</option>
+                                    <option value="Jacke">Jacke</option>
+                                    <option value="T-Shirt">T-Shirt</option>
+                                    <option value="Jogginghose">Jogginghose</option>
+                                    <option value="Jeanshose">Jeanshose</option>
+                                    <option value="Andere Hose">Andere Hose</option>
+                                    <option value="Weste">Weste</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filter-color">Farbe</label>
+                                <select id="filter-color" name="color">
+                                    <option value="">Alle Farben</option>
+                                    <option value="Weiß">Weiß</option>
+                                    <option value="Grau">Grau</option>
+                                    <option value="Rot">Rot</option>
+                                    <option value="Blau">Blau</option>
+                                    <option value="Gelb">Gelb</option>
+                                    <option value="Grün">Grün</option>
+                                    <option value="Camouflage">Camouflage</option>
+                                    <option value="Bunt">Bunt</option>
+                                    <option value="Rosa">Rosa</option>
+                                    <option value="Beige">Beige</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="filter-size">Größe</label>
+                                <input id="filter-size" name="size" placeholder="z. B. L">
+                            </div>
+                            <div>
+                                <label for="filter-active">Status</label>
+                                <select id="filter-active" name="is_active">
+                                    <option value="">Alle Status</option>
+                                    <option value="true">Nur aktive</option>
+                                    <option value="false">Nur inaktive</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="filters-actions">
+                            <button type="submit">Filter anwenden</button>
+                            <button type="reset" class="secondary">Zurücksetzen</button>
+                        </div>
+                    </form>
+                </div>
+                <p class="hint" id="filter-status">Melde dich an, um den Bestand zu sehen.</p>
+                <ul id="filtered-items-list" class="item-list"></ul>
+            </div>
+        </div>
+        <div class="locked-overlay" id="wardrobe-lock">Bitte zuerst anmelden, um die Kleiderschrank-Verwaltung zu nutzen.</div>
+    </section>
+</main>
+<script>
+const loginForm = document.getElementById("login-form");
+const logoutButton = document.getElementById("logout-button");
+const loginStatus = document.getElementById("login-status");
+const registerForm = document.getElementById("register-form");
+const registerStatus = document.getElementById("register-status");
+const authSwitchButtons = Array.from(document.querySelectorAll(".auth-switch"));
+const authCards = Array.from(document.querySelectorAll(".auth-card"));
+
+const outfitSection = document.getElementById("outfit-section");
+const outfitLock = document.getElementById("outfit-lock");
+const outfitForm = document.getElementById("outfit-form");
+const outfitCard = document.getElementById("outfit-card");
+const outfitIcon = document.getElementById("outfit-icon");
+const outfitCity = document.getElementById("outfit-city");
+const outfitConditions = document.getElementById("outfit-conditions");
+const outfitTemperature = document.getElementById("outfit-temp");
+const outfitRecommendation = document.getElementById("outfit-recommendation");
+const outfitSource = document.getElementById("outfit-source");
+const outfitStatus = document.getElementById("outfit-status");
+
+const wardrobeSection = document.getElementById("wardrobe-section");
+const wardrobeLock = document.getElementById("wardrobe-lock");
+const tabButtons = Array.from(document.querySelectorAll(".tab-button"));
+const tabContents = Array.from(document.querySelectorAll(".tab-content"));
+
+const createForm = document.getElementById("item-create-form");
+const createStatus = document.getElementById("create-status");
+const editSection = document.getElementById("edit-section");
+const editForm = document.getElementById("item-edit-form");
+const editStatus = document.getElementById("edit-status");
+const editCancelButton = document.getElementById("edit-cancel");
+const manageList = document.getElementById("manage-items-list");
+const manageHint = document.getElementById("manage-hint");
+
+const filterForm = document.getElementById("filter-form");
+const filterStatus = document.getElementById("filter-status");
+const filteredList = document.getElementById("filtered-items-list");
+
+let authState = {
+    token: null,
+    username: null,
+};
+let authMode = "login";
+let itemsCache = [];
+let isFetchingItems = false;
+
+function persistAuth() {
+    if (authState.token) {
+        localStorage.setItem("authToken", authState.token);
+        localStorage.setItem("authUsername", authState.username ?? "");
+    } else {
+        localStorage.removeItem("authToken");
+        localStorage.removeItem("authUsername");
+    }
+}
+
+function setAuth(token, username, message, isError = false) {
+    authState = { token, username };
+    persistAuth();
+    updateAuthUI(message, isError);
+}
+
+function setHint(element, message, tone = "") {
+    if (!element) {
+        return;
+    }
+    element.textContent = message || "";
+    element.className = ["hint", tone].filter(Boolean).join(" ");
+}
+
+function toggleFormDisabled(form, disabled) {
+    if (!form) {
+        return;
+    }
+    Array.from(form.querySelectorAll("input, select, textarea, button")).forEach((el) => {
+        el.disabled = disabled;
+    });
+}
+
+function setSectionLock(section, overlay, forms, locked) {
+    if (!section) {
+        return;
+    }
+    section.classList.toggle("locked", locked);
+    section.setAttribute("aria-disabled", locked ? "true" : "false");
+    if (overlay) {
+        overlay.style.display = locked ? "flex" : "none";
+    }
+    (forms || []).forEach((form) => toggleFormDisabled(form, locked));
+}
+
+function resetOutfitCard() {
+    outfitIcon.textContent = "🌤️";
+    outfitCity.textContent = "Noch keine Anfrage";
+    outfitConditions.textContent = "Keine Daten verfügbar.";
+    outfitTemperature.textContent = "– °C";
+    outfitRecommendation.textContent = "–";
+    outfitSource.textContent = "";
+}
+
+function setOutfitLock(locked) {
+    setSectionLock(outfitSection, outfitLock, [outfitForm], locked);
+    if (locked) {
+        resetOutfitCard();
+        setHint(outfitStatus, "Bitte anmelden, um eine Empfehlung zu erhalten.", "");
+    } else {
+        resetOutfitCard();
+        setHint(outfitStatus, "Noch keine Anfrage gestellt.", "");
+    }
+}
+
+function deriveWeatherIcon(description, temperature) {
+    const text = (description || "").toLowerCase();
+    if (text.includes("gewitter") || text.includes("thunder") || text.includes("storm")) {
+        return "⛈️";
+    }
+    if (text.includes("schnee") || text.includes("snow") || text.includes("eis")) {
+        return "❄️";
+    }
+    if (text.includes("regen") || text.includes("rain") || text.includes("shower") || text.includes("drizzle")) {
+        return "🌧️";
+    }
+    if (text.includes("hagel") || text.includes("hail")) {
+        return "🌨️";
+    }
+    if (text.includes("nebel") || text.includes("fog") || text.includes("mist")) {
+        return "🌫️";
+    }
+    if (text.includes("bewölkt") || text.includes("bewoelkt") || text.includes("wolke") || text.includes("cloud")) {
+        return "☁️";
+    }
+    if (text.includes("wind") || text.includes("böen") || text.includes("gust")) {
+        return "🌬️";
+    }
+    if (text.includes("sonnig") || text.includes("sun") || text.includes("klar")) {
+        return Number.isFinite(temperature) && temperature >= 26 ? "🌞" : "☀️";
+    }
+    if (Number.isFinite(temperature)) {
+        if (temperature <= 0) {
+            return "❄️";
+        }
+        if (temperature >= 28) {
+            return "🌞";
+        }
+        if (temperature >= 18) {
+            return "🌤️";
+        }
+    }
+    return "🌥️";
+}
+
+function renderOutfit(payload) {
+    const temperature = Number(payload.temperature_c);
+    outfitIcon.textContent = deriveWeatherIcon(payload.conditions, temperature);
+    outfitCity.textContent = payload.city || "Unbekannte Stadt";
+    outfitConditions.textContent = payload.conditions || "Keine Angaben";
+    outfitTemperature.textContent = Number.isFinite(temperature) ? `${Math.round(temperature)} °C` : "– °C";
+    outfitRecommendation.textContent = payload.recommendation || "Keine Empfehlung verfügbar.";
+    outfitSource.textContent = payload.source ? `Quelle: ${payload.source}` : "";
+    const cityLabel = payload.city ? ` für ${payload.city}` : "";
+    setHint(outfitStatus, `Empfehlung aktualisiert${cityLabel}.`, "success");
+}
+function setWardrobeLock(locked) {
+    setSectionLock(wardrobeSection, wardrobeLock, [createForm, editForm, filterForm], locked);
+    if (locked) {
+        editSection.hidden = true;
+        manageList.innerHTML = "";
+        filteredList.innerHTML = "";
+    }
+}
+function setAuthMode(mode) {
+    authMode = mode;
+    authSwitchButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.mode === mode);
+    });
+    authCards.forEach((card) => {
+        card.classList.toggle("active", card.dataset.mode === mode);
+    });
+}
+function updateAuthUI(message, isError = false) {
+    if (authState.token) {
+        setAuthMode("login");
+        setHint(
+            loginStatus,
+            message ?? `Angemeldet als ${authState.username || "unbekannt"}.`,
+            isError ? "error" : "success",
+        );
+        logoutButton.hidden = false;
+        Array.from(loginForm.querySelectorAll("input, button")).forEach((el) => {
+            if (el === logoutButton) {
+                el.disabled = false;
+            } else {
+                el.disabled = true;
+            }
+        });
+        toggleFormDisabled(registerForm, true);
+        authSwitchButtons.forEach((button) => {
+            button.disabled = button.dataset.mode === "register";
+        });
+        setOutfitLock(false);
+        setWardrobeLock(false);
+        setHint(registerStatus, "");
+        setHint(manageHint, "Lade Kleidungsst\u00fccke ...");
+        fetchItems();
+    } else {
+        authSwitchButtons.forEach((button) => {
+            button.disabled = false;
+        });
+        if (authMode !== "login" && authMode !== "register") {
+            authMode = "login";
+        }
+        setAuthMode(authMode);
+        setHint(loginStatus, message ?? "Noch nicht angemeldet.", isError ? "error" : "");
+        logoutButton.hidden = true;
+        Array.from(loginForm.querySelectorAll("input, button")).forEach((el) => {
+            el.disabled = false;
+        });
+        toggleFormDisabled(registerForm, false);
+        setHint(registerStatus, "");
+        setOutfitLock(true);
+        setWardrobeLock(true);
+        itemsCache = [];
+        renderManageList();
+        renderFilteredList();
+        setHint(filterStatus, "Melde dich an, um den Bestand zu sehen.");
+        editSection.hidden = true;
+    }
+}
+
+async function fetchItems() {
+    if (!authState.token || isFetchingItems) {
+        return;
+    }
+    isFetchingItems = true;
+    try {
+        const response = await fetch("/items/", {
+            headers: {
+                Authorization: `Bearer ${authState.token}`,
+            },
+        });
+        if (!response.ok) {
+            throw new Error(`Fehler ${response.status}`);
+        }
+        itemsCache = await response.json();
+        if (!Array.isArray(itemsCache)) {
+            itemsCache = [];
+        }
+        renderManageList();
+        renderFilteredList();
+        const count = itemsCache.length;
+        setHint(
+            manageHint,
+            count ? `${count} Kleidungsst\u00fcck${count === 1 ? "" : "e"} geladen.` : "Noch keine Kleidungsst\u00fccke vorhanden.",
+            count ? "success" : "",
+        );
+        if (count) {
+            setHint(filterStatus, `${count} Eintr\u00e4ge aktuell im Bestand.`, "success");
+        } else {
+            setHint(filterStatus, "Noch keine Kleidungsst\u00fccke vorhanden.");
+        }
+    } catch (error) {
+        console.error(error);
+        setHint(manageHint, `Fehler beim Laden der Kleidungsst\u00fccke: ${error}`, "error");
+        setHint(filterStatus, `Fehler beim Laden der Kleidungsst\u00fccke: ${error}`, "error");
+    } finally {
+        isFetchingItems = false;
+    }
+}
+
+function escapeText(value) {
+    return value == null ? "" : String(value);
+}
+
+function renderManageList() {
+    manageList.innerHTML = "";
+    if (!authState.token || !itemsCache.length) {
+        return;
+    }
+    itemsCache.forEach((item) => {
+        const li = document.createElement("li");
+        const overview = document.createElement("div");
+        overview.className = "item-overview";
+
+        const name = document.createElement("strong");
+        name.textContent = escapeText(item.name) || "Ohne Namen";
+        overview.appendChild(name);
+
+        const meta = document.createElement("span");
+        meta.className = "item-meta";
+        const category = escapeText(item.category) || "Kategorie unbekannt";
+        const color = escapeText(item.color) || "Farbe unbekannt";
+        const size = escapeText(item.size) || "Gr\u00f6\u00dfe unbekannt";
+        meta.textContent = ` - ${category} (${color}, ${size})`;
+        overview.appendChild(meta);
+
+        li.appendChild(overview);
+
+        if (item.description) {
+            const desc = document.createElement("p");
+            desc.className = "hint";
+            desc.textContent = escapeText(item.description);
+            li.appendChild(desc);
+        }
+
+        const flags = document.createElement("div");
+        flags.className = "item-flags";
+        flags.textContent = item.is_active ? "Aktiv" : "Inaktiv";
+        li.appendChild(flags);
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.textContent = "Bearbeiten";
+        editBtn.className = "secondary";
+        editBtn.addEventListener("click", () => startItemEdit(item.id));
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.textContent = "L\u00f6schen";
+        deleteBtn.className = "danger";
+        deleteBtn.addEventListener("click", () => deleteItem(item.id));
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+        li.appendChild(actions);
+
+        manageList.appendChild(li);
+    });
+}
+
+function renderFilteredList() {
+    filteredList.innerHTML = "";
+    if (!authState.token || !itemsCache.length) {
+        return;
+    }
+    const criteria = getFilterCriteria();
+    const filtered = itemsCache.filter((item) => matchesFilter(item, criteria));
+
+    if (!filtered.length) {
+        const li = document.createElement("li");
+        li.textContent = "Keine Eintr\u00e4ge entsprechen den aktuellen Filtern.";
+        filteredList.appendChild(li);
+        setHint(filterStatus, "Keine Eintr\u00e4ge entsprechen den aktuellen Filtern.");
+        return;
+    }
+
+    filtered.forEach((item) => {
+        const li = document.createElement("li");
+        const overview = document.createElement("div");
+        overview.className = "item-overview";
+        const name = document.createElement("strong");
+        name.textContent = escapeText(item.name) || "Ohne Namen";
+        overview.appendChild(name);
+        const meta = document.createElement("span");
+        meta.className = "item-meta";
+        const category = escapeText(item.category) || "Kategorie unbekannt";
+        const color = escapeText(item.color) || "Farbe unbekannt";
+        const size = escapeText(item.size) || "Gr\u00f6\u00dfe unbekannt";
+        meta.textContent = ` - ${category} (${color}, ${size})`;
+        overview.appendChild(meta);
+        li.appendChild(overview);
+
+        if (item.description) {
+            const desc = document.createElement("p");
+            desc.className = "hint";
+            desc.textContent = escapeText(item.description);
+            li.appendChild(desc);
+        }
+
+        const flags = document.createElement("div");
+        flags.className = "item-flags";
+        flags.textContent = item.is_active ? "Aktiv" : "Inaktiv";
+        li.appendChild(flags);
+
+        filteredList.appendChild(li);
+    });
+    setHint(filterStatus, `${filtered.length} Eintr\u00e4ge entsprechen den Filtern.`, "success");
+}
+
+function getFilterCriteria() {
+    const formData = new FormData(filterForm);
+    return {
+        search: (formData.get("search") || "").toLowerCase().trim(),
+        category: (formData.get("category") || "").toLowerCase().trim(),
+        color: (formData.get("color") || "").toLowerCase().trim(),
+        size: (formData.get("size") || "").toLowerCase().trim(),
+        is_active: formData.get("is_active"),
+    };
+}
+
+function matchesFilter(item, criteria) {
+    const fields = [item.name, item.description, item.category, item.color, item.size].map((value) =>
+        (value || "").toLowerCase(),
+    );
+    if (criteria.search) {
+        const found = fields.some((value) => value.includes(criteria.search));
+        if (!found) {
+            return false;
+        }
+    }
+    if (criteria.category && (item.category || "").toLowerCase() != criteria.category) {
+        return false;
+    }
+    if (criteria.color && (item.color || "").toLowerCase() != criteria.color) {
+        return false;
+    }
+    if (criteria.size && !(item.size || "").toLowerCase().includes(criteria.size)) {
+        return false;
+    }
+    if (criteria.is_active === "true" && !item.is_active) {
+        return false;
+    }
+    if (criteria.is_active === "false" && item.is_active) {
+        return false;
+    }
+    return true;
+}
+async function createItem(event) {
+    event.preventDefault();
+    if (!authState.token) {
+        return;
+    }
+    const formData = new FormData(createForm);
+    const payload = buildItemPayload(formData, true);
+    if (!payload.name) {
+        setHint(createStatus, "Name ist erforderlich.", "error");
+        return;
+    }
+    try {
+        const response = await fetch("/items/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${authState.token}`,
+            },
+            body: JSON.stringify(payload),
+        });
+        if (!response.ok) {
+            throw new Error(`Fehler ${response.status}`);
+        }
+        createForm.reset();
+        setHint(createStatus, "Kleidungsst\u00fcck angelegt.", "success");
+        await fetchItems();
+    } catch (error) {
+        console.error(error);
+        setHint(createStatus, `Anlage fehlgeschlagen: ${error}`, "error");
+    }
+}
+
+function buildItemPayload(formData, includeDescription) {
+    const payload = {};
+    const name = formData.get("name");
+    if (name) {
+        payload.name = name.toString().trim();
+    }
+    const category = formData.get("category");
+    if (category) {
+        const value = category.toString().trim();
+        if (value) {
+            payload.category = value;
+        }
+    }
+    const color = formData.get("color");
+    if (color) {
+        const value = color.toString().trim();
+        if (value) {
+            payload.color = value;
+        }
+    }
+    const size = formData.get("size");
+    if (size) {
+        const value = size.toString().trim();
+        if (value) {
+            payload.size = value;
+        }
+    }
+    const description = formData.get("description");
+    if (includeDescription && description) {
+        const trimmed = description.toString().trim();
+        if (trimmed) {
+            payload.description = trimmed;
+        }
+    }
+    const statusValue = formData.get("is_active");
+    if (statusValue !== null && statusValue !== "") {
+        payload.is_active = statusValue === "true";
+    }
+    return payload;
+}
+
+async function startItemEdit(itemId) {
+    if (!authState.token) {
+        return;
+    }
+    const item = itemsCache.find((entry) => entry.id === itemId);
+    if (!item) {
+        setHint(editStatus, "Eintrag nicht gefunden.", "error");
+        return;
+    }
+    editSection.hidden = false;
+    setHint(editStatus, "");
+    editForm.reset();
+    document.getElementById("edit-id").value = item.id;
+    document.getElementById("edit-name").value = item.name || "";
+    document.getElementById("edit-category").value = item.category || "";
+    document.getElementById("edit-color").value = item.color || "";
+    document.getElementById("edit-size").value = item.size || "";
+    document.getElementById("edit-description").value = item.description || "";
+    document.getElementById("edit-status-select").value = item.is_active === false ? "false" : "true";
+    editSection.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function submitItemEdit(event) {
+    event.preventDefault();
+    if (!authState.token) {
+        return;
+    }
+    const formData = new FormData(editForm);
+    const itemId = formData.get("id");
+    if (!itemId) {
+        setHint(editStatus, "Kein Eintrag ausgew\u00e4hlt.", "error");
+        return;
+    }
+    const payload = buildItemPayload(formData, true);
+    if (!payload.name) {
+        setHint(editStatus, "Name ist erforderlich.", "error");
+        return;
+    }
+    try {
+        const response = await fetch(`/items/${itemId}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${authState.token}`,
+            },
+            body: JSON.stringify(payload),
+        });
+        if (!response.ok) {
+            throw new Error(`Fehler ${response.status}`);
+        }
+        setHint(editStatus, "Kleidungsst\u00fcck aktualisiert.", "success");
+        await fetchItems();
+    } catch (error) {
+        console.error(error);
+        setHint(editStatus, `Aktualisierung fehlgeschlagen: ${error}`, "error");
+    }
+}
+
+async function deleteItem(itemId) {
+    if (!authState.token) {
+        return;
+    }
+    if (!window.confirm("M\u00f6chtest du dieses Kleidungsst\u00fcck wirklich l\u00f6schen?")) {
+        return;
+    }
+    try {
+        const response = await fetch(`/items/${itemId}`, {
+            method: "DELETE",
+            headers: {
+                Authorization: `Bearer ${authState.token}`,
+            },
+        });
+        if (!response.ok) {
+            throw new Error(`Fehler ${response.status}`);
+        }
+        setHint(manageHint, "Kleidungsst\u00fcck gel\u00f6scht.", "success");
+        await fetchItems();
+        if (document.getElementById("edit-id").value === String(itemId)) {
+            resetEditSection();
+        }
+    } catch (error) {
+        console.error(error);
+        setHint(manageHint, `L\u00f6schen fehlgeschlagen: ${error}`, "error");
+    }
+}
+
+function resetEditSection() {
+    editForm.reset();
+    document.getElementById("edit-status-select").value = "true";
+    editSection.hidden = true;
+    setHint(editStatus, "");
+}
+
+tabButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        if (wardrobeSection.classList.contains("locked")) {
+            return;
+        }
+        const target = button.dataset.tab;
+        tabButtons.forEach((btn) => btn.classList.toggle("active", btn === button));
+        tabContents.forEach((content) => {
+            content.classList.toggle("active", content.id === `tab-${target}`);
+        });
+    });
+});
+authSwitchButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        if (button.disabled) {
+            return;
+        }
+        const mode = button.dataset.mode || "login";
+        setAuthMode(mode);
+        if (mode === "register") {
+            const target = registerForm.querySelector("input[name='username']");
+            if (target && !target.disabled) {
+                target.focus();
+            }
+        } else {
+            const target = loginForm.querySelector("input[name='username']");
+            if (target && !target.disabled) {
+                target.focus();
+            }
+        }
+    });
+});
+async function authenticate(username, password) {
+    const response = await fetch("/auth/token", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+        },
+        body: new URLSearchParams({
+            username,
+            password,
+        }),
+    });
+    let payload = null;
+    try {
+        payload = await response.json();
+    } catch (error) {
+        payload = null;
+    }
+    if (!response.ok) {
+        const detail = payload && payload.detail ? payload.detail : `Fehler ${response.status}`;
+        throw new Error(detail);
+    }
+    return payload.access_token;
+}
+
+loginForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const formData = new FormData(loginForm);
+    const username = (formData.get("username") || "").toString().trim();
+    const password = (formData.get("password") || "").toString();
+    if (!username || !password) {
+        setHint(loginStatus, "Bitte Benutzername und Passwort eingeben.", "error");
+        return;
+    }
+    try {
+        const token = await authenticate(username, password);
+        loginForm.reset();
+        setAuth(token, username, "Erfolgreich angemeldet.");
+    } catch (error) {
+        console.error(error);
+        setAuth(null, null, String(error), true);
+    }
+});
+
+logoutButton.addEventListener("click", () => {
+    setAuth(null, null, "Erfolgreich abgemeldet.");
+    loginForm.reset();
+    registerForm.reset();
+});
+
+registerForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (authState.token) {
+        setHint(registerStatus, "Bereits angemeldet.", "success");
+        return;
+    }
+    const formData = new FormData(registerForm);
+    const username = (formData.get("username") || "").toString().trim();
+    const password = (formData.get("password") || "").toString();
+    if (!username || !password) {
+        setHint(registerStatus, "Bitte Benutzername und Passwort angeben.", "error");
+        return;
+    }
+    try {
+        const response = await fetch("/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ username, password }),
+        });
+        let payload = null;
+        try {
+            payload = await response.json();
+        } catch (error) {
+            payload = null;
+        }
+        if (!response.ok) {
+            const detail = payload && payload.detail ? payload.detail : `Fehler ${response.status}`;
+            throw new Error(detail);
+        }
+        registerForm.reset();
+        setHint(registerStatus, "");
+        try {
+            const token = await authenticate(username, password);
+            setAuth(token, username, "Registrierung erfolgreich. Du bist jetzt angemeldet.");
+        } catch (authError) {
+            console.error(authError);
+            setHint(registerStatus, `Registrierung erfolgreich, Anmeldung fehlgeschlagen: ${authError}`, "error");
+        }
+    } catch (error) {
+        console.error(error);
+        setHint(registerStatus, String(error), "error");
+    }
+});
+
+registerForm.addEventListener("reset", () => {
+    setHint(registerStatus, "");
+});
+
+outfitForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!authState.token) {
+        setHint(outfitStatus, "Bitte anmelden, um eine Empfehlung abzurufen.", "error");
+        return;
+    }
+    const city = document.getElementById("city").value;
+    const headers = authState.token ? { Authorization: `Bearer ${authState.token}` } : {};
+    try {
+        setHint(outfitStatus, "Empfehlung wird geladen ...", "");
+        const response = await fetch(`/external/outfit?city=${encodeURIComponent(city)}`, { headers });
+        if (!response.ok) {
+            throw new Error(`Fehler: ${response.status}`);
+        }
+        const data = await response.json();
+        renderOutfit(data);
+    } catch (error) {
+        console.error(error);
+        resetOutfitCard();
+        setHint(outfitStatus, error.toString(), "error");
+    }
+});
+
+createForm.addEventListener("submit", createItem);
+createForm.addEventListener("reset", () => {
+    setHint(createStatus, "");
+    document.getElementById("create-status-select").value = "true";
+});
+
+editForm.addEventListener("submit", submitItemEdit);
+editCancelButton.addEventListener("click", resetEditSection);
+
+filterForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    renderFilteredList();
+});
+
+filterForm.addEventListener("reset", () => {
+    setTimeout(() => {
+        if (authState.token) {
+            renderFilteredList();
+        }
+    }, 0);
+});
+
+filterForm.addEventListener("input", () => {
+    if (authState.token) {
+        renderFilteredList();
+    }
+});
+filterForm.addEventListener("change", () => {
+    if (authState.token) {
+        renderFilteredList();
+    }
+});
+
+(function init() {
+    const storedToken = localStorage.getItem("authToken");
+    const storedUsername = localStorage.getItem("authUsername") || null;
+    if (storedToken) {
+        authState = { token: storedToken, username: storedUsername };
+    }
+    setAuthMode(authMode);
+    updateAuthUI();
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
